@@ -106,7 +106,7 @@ Install it as a dev dependency (never a required one):
 npm install --save-dev apix-hedera@next
 ```
 
-`apix verify` runs scan + map validate + check and returns one verdict. Always call it as `npx --no-install apix` (the project's own binary), never `npx apix` — an unrelated package owns that name. `@next` is the current 2.3.0 beta; 2.3.0 lands on `latest` on 11 Dec 2026.
+`apix verify` runs scan + map validate + check and returns one verdict. Always call it as `npx --no-install apix` (the project's own binary), never `npx apix` — an unrelated package owns that name. Install `apix-hedera@next` (2.3.0 beta); plain `apix-hedera` once 2.3.0 is released.
 
 The post-edit hook is left unchanged: `apix verify` is a pre-push/CI check, not a per-file one. A project that wants a per-edit Hedera check can run `npx --no-install apix scan` on `.sol` files from its own `.claude` hook.
 
