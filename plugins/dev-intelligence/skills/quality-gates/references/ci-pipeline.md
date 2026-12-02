@@ -78,7 +78,16 @@ govulncheck ./...                  # Go
 
 # Secret scanning
 grep -r "PRIVATE_KEY\|SECRET\|PASSWORD\|API_KEY" --include="*.ts" --include="*.py" -l || true
+
+# Hedera-specific checks (optional) — only when the project installed APIX
+if [ -x node_modules/.bin/apix ]; then
+  npx --no-install apix verify           # exit 1 = blockers (keys in browser code, HBAR in ETH units, open mints, map drift)
+else
+  echo "apix-hedera not installed — skipping Hedera checks (add with: npm install --save-dev apix-hedera@next)"
+fi
 ```
+
+> Use `npx --no-install apix` (runs the project's own binary), never `npx apix` — an unrelated package owns that name. See "Hedera-specific checks (optional): APIX" in `SKILL.md`.
 
 ## Local CI Script Template
 
@@ -103,6 +112,14 @@ npm test || { echo "❌ Tests failed"; exit 1; }
 # Stage 4: Security
 echo "=== Security ==="
 npm audit --audit-level=high || { echo "⚠️ Security warnings found"; }
+
+# Hedera-specific checks (optional) — only when apix-hedera is installed
+if [ -x node_modules/.bin/apix ]; then
+  echo "=== Security (Hedera / APIX) ==="
+  npx --no-install apix verify || { echo "❌ APIX found blockers"; exit 1; }
+else
+  echo "apix-hedera not installed — skipping Hedera checks (npm install --save-dev apix-hedera@next)"
+fi
 
 echo "✅ All CI gates passed"
 ```
