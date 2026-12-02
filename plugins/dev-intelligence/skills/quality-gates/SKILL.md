@@ -76,7 +76,39 @@ Lint → Build → Test → Security Scan
 - Don't skip stages
 - Save results to `.claude/reports/ci/`
 
+On Hedera projects, the Security Scan stage can also run `apix verify` — see "Hedera-specific checks (optional): APIX" below.
+
 See `references/ci-pipeline.md` for the full pipeline template.
+
+## Hedera-specific checks (optional): APIX
+
+The Security Scan stage above catches generic problems (dependency advisories, secrets in source). On a Hedera project, [APIX](https://www.npmjs.com/package/apix-hedera) adds checks that generic tools miss:
+
+- private keys read in browser code (for example a key behind a `NEXT_PUBLIC_` / `VITE_` variable)
+- HBAR priced in Ethereum units (`1 ether` instead of tinybars) in Solidity
+- open mints and other authority left on the deployer/operator key
+- token settings that contradict the team's `apix.yaml` (keys, supply, decimals)
+- the chain's actual key holders drifting from what the map declares
+
+It is optional and never required. The pre-push gate runs it only when the project installed it and skips cleanly otherwise:
+
+```bash
+if [ -x node_modules/.bin/apix ]; then
+  npx --no-install apix verify        # exit 1 on blockers
+else
+  echo "apix-hedera not installed — skipping Hedera checks"
+fi
+```
+
+Install it as a dev dependency (never a required one):
+
+```bash
+npm install --save-dev apix-hedera@next
+```
+
+`apix verify` runs scan + map validate + check and returns one verdict. Always call it as `npx --no-install apix` (the project's own binary), never `npx apix` — an unrelated package owns that name. `@next` is the current 2.3.0 beta; 2.3.0 lands on `latest` on 11 Dec 2026.
+
+The post-edit hook is left unchanged: `apix verify` is a pre-push/CI check, not a per-file one. A project that wants a per-edit Hedera check can run `npx --no-install apix scan` on `.sol` files from its own `.claude` hook.
 
 ## Stack Detection
 
